@@ -18,6 +18,9 @@ figure on the site names its source and year.
 - **Planner** — city presets (Jakarta, Surabaya, Bandung, Medan, small town),
   income and household size, twelve editable category amounts, live totals,
   a bar chart, a 50/30/20 check, and save-and-compare Scenario A/B.
+- **What-if lab** — five sliders (income, groceries, eating out, transport,
+  fun) bend the current plan and project both versions across 12 months of
+  savings on a two-line canvas chart, with the year-end difference in rupiah.
 - **Categories** — twelve benchmark categories, searchable, filterable by
   Needs / Wants / Savings, sortable by share, amount or name, each with a
   saving tip and its BPS source.
