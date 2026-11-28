@@ -87,6 +87,9 @@ main.wrap { padding-top: 24px; padding-bottom: 40px; }
 .source-cell { color: var(--muted); font-size: 13px; }
 .site-footer { border-top: 1px solid var(--line); background: var(--card); padding: 22px 0 30px; color: var(--muted); font-size: 14px; }
 input[type="range"] { padding: 0; }
+.whatif-card { border: 2px solid #1f7a4d; background: linear-gradient(180deg, #f2f8f3, #ffffff 55%); }
+.whatif-card output { font-weight: 700; color: #1f7a4d; }
+.field output { float: right; }
 @media (max-width: 860px) {
   .hero, .layout-2, .grid-3 { grid-template-columns: 1fr; }
   .grid-stats { grid-template-columns: 1fr 1fr; }

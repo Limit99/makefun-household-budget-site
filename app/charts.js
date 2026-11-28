@@ -104,3 +104,48 @@ export function drawLine(canvas, points, opts = {}) {
     ctx.fillText((opts.format ? opts.format(p.y) : p.y), p._x, p._y - 10);
   }
 }
+
+export function drawProjection(canvas, seriesNow, seriesWhatIf, format) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const padL = 56, padR = 64, padT = 16, padB = 30;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const all = [...seriesNow, ...seriesWhatIf];
+  let max = Math.max(...all, 0), min = Math.min(...all, 0);
+  if (max === min) max = min + 1;
+  const span = (max - min) * 1.12;
+  max += span * 0.06; min -= span * 0.06;
+  const X = i => padL + (i / (seriesNow.length - 1)) * chartW;
+  const Y = v => padT + chartH - ((v - min) / (max - min)) * chartH;
+  ctx.strokeStyle = '#d7e0d9';
+  ctx.fillStyle = '#66736a';
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  for (let g = 0; g <= 4; g++) {
+    const val = min + (max - min) * (g / 4);
+    const y = padT + chartH - (g / 4) * chartH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + chartW, y); ctx.stroke();
+    ctx.fillText(format(val), padL - 6, y + 4);
+  }
+  if (min < 0 && max > 0) {
+    ctx.strokeStyle = '#b8c6bb';
+    ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(padL + chartW, Y(0)); ctx.stroke();
+  }
+  const line = (series, color, label) => {
+    ctx.beginPath();
+    series.forEach((v, i) => { if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
+    const last = series[series.length - 1];
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(X(series.length - 1), Y(last), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, padL + chartW + 8, Y(last) - 2);
+    ctx.font = '400 11px system-ui, sans-serif';
+    ctx.fillText(format(last), padL + chartW + 8, Y(last) + 12);
+    ctx.font = '11px system-ui, sans-serif';
+  };
+  line(seriesWhatIf, '#e39a2d', 'What-if');
+  line(seriesNow, '#1f7a4d', 'Plan now');
+  ctx.fillStyle = '#66736a'; ctx.textAlign = 'center';
+  seriesNow.forEach((_, i) => { if (i % 2 === 0 || i === seriesNow.length - 1) ctx.fillText('Mo ' + (i + 1), X(i), padT + chartH + 20); });
+}

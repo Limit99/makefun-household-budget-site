@@ -96,7 +96,26 @@ export function plannerView() {
       <div id="rule-check"></div>
       <p class="source">Rule of thumb popularised by Elizabeth Warren, All Your Worth (2005): 50% needs, 30% wants, 20% savings &amp; debt. Benchmark shares: BPS Susenas March 2024.</p>
     </section>
-  </div>`;
+  </div>
+  <section class="card whatif-card">
+    <h2>What-if lab — bend this month, see the whole year</h2>
+    <p>Most budget sites stop at this month. Drag the sliders and watch what a raise, a leaner grocery run or one less food-delivery habit does to your savings over the next 12 months — projected live from the plan above, at a 4% yearly return.</p>
+    <div class="layout-2">
+      <div>
+        <label class="field"><span>Income change <output id="wi-income-out">0%</output></span><input id="wi-income" type="range" min="-30" max="50" step="5" value="0"></label>
+        <label class="field"><span>Groceries &amp; food at home <output id="wi-food-out">0%</output></span><input id="wi-food" type="range" min="-50" max="50" step="5" value="0"></label>
+        <label class="field"><span>Eating out &amp; food delivery <output id="wi-eating-out-out">0%</output></span><input id="wi-eating-out" type="range" min="-100" max="50" step="5" value="0"></label>
+        <label class="field"><span>Transport &amp; fuel <output id="wi-transport-out">0%</output></span><input id="wi-transport" type="range" min="-50" max="50" step="5" value="0"></label>
+        <label class="field"><span>Entertainment &amp; fun <output id="wi-fun-out">0%</output></span><input id="wi-fun" type="range" min="-100" max="50" step="5" value="0"></label>
+        <button class="btn btn-ghost" id="wi-reset" type="button">Reset what-if</button>
+      </div>
+      <div>
+        <div class="summary" id="whatif-summary"></div>
+        <canvas id="whatif-chart" class="chart" height="250" aria-label="Twelve month savings projection, current plan versus what-if"></canvas>
+        <p class="source">Projection: each month's leftover (income minus planned spending, including your savings line) is set aside and grows at 4% a year, compounded monthly — an assumption, not a promise (deposit range LPS 2024).</p>
+      </div>
+    </div>
+  </section>`;
 }
 
 export function categoriesView() {

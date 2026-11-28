@@ -2,7 +2,7 @@
 // Hash routes: #/ home, #/planner, #/categories, #/savings, #/sources.
 
 import { CATEGORIES, CITY_PRESETS, SPENDING_TREND, formatRp, formatRpShort } from './data.js';
-import { drawDonut, drawBars, drawLine } from './charts.js';
+import { drawDonut, drawBars, drawLine, drawProjection } from './charts.js';
 import { homeView, plannerView, categoriesView, savingsView, sourcesView, GROUP_COLORS } from './views.js';
 
 const app = document.getElementById('app');
@@ -95,7 +95,50 @@ function wirePlanner() {
     document.getElementById('rule-check').innerHTML =
       row('Needs', totals.Needs, 50) + row('Wants', totals.Wants, 30) + row('Savings', totals.Savings, 20) +
       (left < 0 ? '<p class="bad">You are planning Rp ' + formatRp(-left).slice(3) + ' more than you earn — trim wants first, then re-check needs.</p>' : '<p class="good">The plan fits inside your income.</p>');
+    updateWhatIf();
   };
+  function updateWhatIf() {
+    const pctOf = id => Number(document.getElementById(id).value) || 0;
+    const show = (id, v) => { document.getElementById(id).textContent = (v > 0 ? '+' : '') + v + '%'; };
+    show('wi-income-out', pctOf('wi-income'));
+    show('wi-food-out', pctOf('wi-food'));
+    show('wi-eating-out-out', pctOf('wi-eating-out'));
+    show('wi-transport-out', pctOf('wi-transport'));
+    show('wi-fun-out', pctOf('wi-fun'));
+    const income = Number(incomeEl.value) || 0;
+    const values = readPlannerValues();
+    const spent = Object.values(values).reduce((s, v) => s + v, 0);
+    const adj = { ...values };
+    adj.food = (adj.food || 0) * (1 + pctOf('wi-food') / 100);
+    adj['eating-out'] = (adj['eating-out'] || 0) * (1 + pctOf('wi-eating-out') / 100);
+    adj.transport = (adj.transport || 0) * (1 + pctOf('wi-transport') / 100);
+    adj.fun = (adj.fun || 0) * (1 + pctOf('wi-fun') / 100);
+    const adjIncome = income * (1 + pctOf('wi-income') / 100);
+    const adjSpent = Object.values(adj).reduce((s, v) => s + v, 0);
+    const leftNow = income - spent;
+    const leftWhatIf = adjIncome - adjSpent;
+    const project = monthly => {
+      const mr = 0.04 / 12;
+      let bal = 0;
+      const out = [];
+      for (let m = 1; m <= 12; m++) { bal = bal * (1 + mr) + monthly; out.push(Math.round(bal)); }
+      return out;
+    };
+    const nowSeries = project(leftNow);
+    const whatIfSeries = project(leftWhatIf);
+    const yearDiff = whatIfSeries[11] - nowSeries[11];
+    document.getElementById('whatif-summary').innerHTML = `
+      <div><span>Left over now</span><strong>${formatRp(leftNow)}</strong></div>
+      <div><span>Left over, what-if</span><strong class="${leftWhatIf < leftNow ? 'bad' : 'good'}">${formatRp(leftWhatIf)}</strong></div>
+      <div><span>Saved after 12 months</span><strong>${formatRp(whatIfSeries[11])}</strong></div>
+      <div><span>What-if difference</span><strong class="${yearDiff < 0 ? 'bad' : 'good'}">${yearDiff >= 0 ? '+' : '−'}${formatRp(Math.abs(yearDiff)).slice(0)}</strong></div>`;
+    drawProjection(document.getElementById('whatif-chart'), nowSeries, whatIfSeries, v => formatRpShort(v));
+  }
+  ['wi-income', 'wi-food', 'wi-eating-out', 'wi-transport', 'wi-fun'].forEach(id => document.getElementById(id).addEventListener('input', updateWhatIf));
+  document.getElementById('wi-reset').addEventListener('click', () => {
+    ['wi-income', 'wi-food', 'wi-eating-out', 'wi-transport', 'wi-fun'].forEach(id => { document.getElementById(id).value = 0; });
+    updateWhatIf();
+  });
   presetEl.addEventListener('change', applyPreset);
   incomeEl.addEventListener('input', update);
   peopleEl.addEventListener('input', update);
